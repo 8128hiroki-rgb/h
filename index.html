@@ -1728,7 +1728,7 @@
       steps: [ { at: ['world', 30, 22, 'chest'], goal: '砂漠の 下のほうで 地雷を さがす', lines: [['desert',47]], extra: ['さいごの 地雷を そっと 掘り出した！'] } ],
       report: ['じいさん「これで、わしの戦争も、やっと終わった。\n人から与えられた平和じゃなく、自分で終わらせてよかったよ」'], money: 120 },
     camel: { title: 'ラクダの骨', giver: ['world', 'camel_bone_man'], intro: [['desert',19,20]],
-      steps: [ { at: ['world', 36, 15, 'sign'], goal: '砂漠の 右上で ラクダの骨を さがす', lines: [], extra: ['ラクダの骨「歩き方を教えよう。沈む前に、もう片方を出す。それだけだ。百年かかった」'] } ],
+      steps: [ { at: ['world', 36, 15, 'sign'], goal: '砂漠の 右上で ラクダの骨を さがす', lines: [], extra: ['ラクダの骨「歩き方を教えよう。沈む前に、もう片方を出す。それだけだ。」'] } ],
       report: ['「そうか、まだ そこに いたか。……ありがとうな。」'], item: 'drop', qty: 2 },
     earring: { title: '壊れたイヤリング', giver: ['magicant', 'magicant_earring_woman'], intro: [['magicant',10]],
       steps: [ { at: ['magicant', 3, 6, 'crystal'], goal: 'マリーの泉に イヤリングを ひたす', lines: [['magicant',39]], extra: ['イヤリングが 魔法のイヤリングに なった！'] } ],
@@ -3093,10 +3093,10 @@
   function startCamelScene(onDone) {
     if (camelScene || bandScene || danceScene) return false;
     const segs = [
-      { dialog: ['ラクダの骨「歩き方を教えよう。沈む前に、もう片方を出す。それだけだ。百年かかった」'] },
+      { dialog: ['ラクダの骨「歩き方を教えよう。沈む前に、もう片方を出す。それだけだ。」'] },
       { dur: 2600, sink: true },
       { dur: 900, pause: true },
-      { dialog: ['？？？「気付くのに百年かかった」'] }
+      { dialog: ['？？？「骨をおってくれてありがとう」'] }
     ];
     camelScene = { segs, idx: -1, segStart: 0, sink: 0, particles: [], lastSpawn: 0, waitingDialog: false, onDone };
     if (typeof cancelTouchMove === 'function') cancelTouchMove();
