@@ -1598,6 +1598,19 @@
     else done();
   }
 
+  // Singing monkey (melody 3): always visible in the zoo. Before the quest
+  // it trembles; during the quest talking to it starts the existing battle
+  // flow; after the melody is learned it sings.
+  function interactMonkey() {
+    if (state.flags.q_zoo === 1 && !state.flags.event_zoo) { touchTarget('zoo'); return; }
+    if (state.flags.event_zoo || state.melodies.includes(2)) {
+      AudioEngine.playMelody(2);
+      showDialog(['サルは 静かに 歌っている。\n♪〜']);
+      return;
+    }
+    showDialog(['サルは 震えている。\n耳鳴りのような音に、歌を忘れてしまったみたいだ。']);
+  }
+
   function showQuestLog() {
     const rows = QUEST_IDS.map(id => {
       const q = QUESTS[id], st = state.flags['q_' + id];
@@ -2455,7 +2468,10 @@
     addArea('zoo', 'どうぶつえん', 'spooky', 'visitedZoo', { sign: 'zoo', floor: '.', wall: 't', w: 18, h: 14,
       rects: [[8, 1, 2, 12, 'p'], [2, 3, 5, 1, 'W'], [11, 3, 5, 1, 'W'], [2, 8, 5, 1, 'W'], [11, 8, 5, 1, 'W']],
       encounters: ['rat', 'crow'],
-      entities: [talk('zoo_keeper', 7, 11, 'npc_a', ['しいくいん「どうぶつたちが きゅうに あばれだしたんだ。気をつけて！」'])] });
+      entities: [talk('zoo_keeper', 7, 11, 'npc_a', ['しいくいん「どうぶつたちが きゅうに あばれだしたんだ。気をつけて！」']),
+                 { id: 'monkey', x: 9, y: 2, sprite: 'monkey', solid: true,
+                   mark: () => (state.flags.q_zoo === 1 && !state.flags.event_zoo) ? '★' : '',
+                   onTalk: interactMonkey }] });
     addArea('department', 'デパート', 'home', 'visitedDepartment', { sign: 'department', floor: 'g', wall: 'W',
       rects: [[2, 3, 4, 1, 'W'], [10, 3, 4, 1, 'W'], [2, 7, 4, 1, 'W'], [10, 7, 4, 1, 'W']],
       entities: [{ id: 'dept_shop', x: 4, y: 4, sprite: 'burger', solid: true, onTalk: interactShop },
@@ -2516,7 +2532,9 @@
       npc.onTalk = () => runAreaEvent(mapId);
       npc.questNpc = mapId;
       const [tm, x, y, sprite] = QUESTS[mapId].target;
-      if (!QUESTS[mapId].noTarget) maps[tm].entities.push({ id: 'target_' + mapId, x, y, sprite, solid: true, questTarget: mapId,
+      // Zoo: the visible monkey entity itself is the quest target (no
+      // separate invisible-until-quest target_zoo duplicate at 9,2).
+      if (mapId !== 'zoo' && !QUESTS[mapId].noTarget) maps[tm].entities.push({ id: 'target_' + mapId, x, y, sprite, solid: true, questTarget: mapId,
         visible: () => state.flags['q_' + mapId] === 1 && !state.flags['event_' + mapId],
         onTalk: () => touchTarget(mapId) });
     });
@@ -5307,6 +5325,7 @@
     { label: '地下室・バット', map: 'basement', ent: 'bat', done: () => state.flags.gotBat },
     { label: 'デパート・ヒナ', map: 'department', ent: 'chick', done: () => state.flags.gotChick },
     { label: 'ローラ（メロディ2）', map: 'canary_village', ent: 'laura', done: () => state.melodies.includes(1) },
+    { label: 'サル（メロディ3）', map: 'zoo', ent: 'monkey', done: () => state.melodies.includes(2) },
     { label: 'ロイド加入', map: 'twinkle_school', ent: 'lloyd', done: () => state.flags.lloydJoined },
     { label: 'アナ加入（帽子クエスト後）', map: 'snowman_church', ent: 'ana_church', done: () => state.flags.anaJoined },
     { label: 'アリス（トミーの前）', map: 'world', ent: 'alice', done: () => state.flags.aliceTommyHint },
@@ -5427,6 +5446,7 @@
       if (st !== 1) return giver;
       if (QUESTS[id].noTarget) return { map: 'snowman_church', ent: 'ana_church' };
       const [tm] = QUESTS[id].target;
+      if (id === 'zoo') return { map: 'zoo', ent: 'monkey' };
       return { map: tm, ent: 'target_' + id };
     }
     const story = STORIES[id];
